@@ -1,0 +1,756 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>HORSETHIEF IOS | Premium Panel</title>
+    <style>
+        /* ================= GLOBAL STYLES & LAYOUT ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            background-color: #050505;
+            color: #f0f0f0;
+            overflow-x: hidden;
+        }
+
+        /* Language Toggle Logic */
+        body.lang-tr .en { display: none !important; }
+        body.lang-en .tr { display: none !important; }
+        
+        body.lang-tr [data-lang="en"], body.lang-tr [data-lang="ru"], body.lang-tr [data-lang="ar"] { display: none !important; }
+        body.lang-tr [data-lang="tr"] { display: block !important; }
+        
+        body.lang-en [data-lang="tr"], body.lang-en [data-lang="ru"], body.lang-en [data-lang="ar"] { display: none !important; }
+        body.lang-en [data-lang="en"] { display: block !important; }
+
+        /* Global Header / Navbar */
+        .global-header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            height: 60px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e31b23;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 9999;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .menu-btn {
+            font-size: 28px;
+            cursor: pointer;
+            color: #e31b23;
+            transition: 0.2s;
+        }
+        .menu-btn:hover { color: #ff5e5e; transform: scale(1.1); }
+
+        .lang-switch button {
+            background: #1a1a1a;
+            border: 1px solid #e31b23;
+            color: white;
+            padding: 6px 12px;
+            margin-left: 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .lang-switch button.active { background: #e31b23; }
+
+        /* Sidebar Menu */
+        .sidebar {
+            position: fixed;
+            top: 0; left: -300px;
+            width: 260px; height: 100vh;
+            background: #0f0f0f;
+            border-right: 2px solid #e31b23;
+            z-index: 10000;
+            transition: 0.4s ease;
+            padding-top: 80px;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.8);
+        }
+        .sidebar.open { left: 0; }
+        
+        .close-sidebar {
+            position: absolute; top: 15px; right: 20px;
+            font-size: 32px; color: #aaa; cursor: pointer;
+        }
+        .close-sidebar:hover { color: #e31b23; }
+
+        .sidebar a {
+            display: block;
+            padding: 18px 25px;
+            color: #ccc;
+            text-decoration: none;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #222;
+            transition: 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #1a1a1a;
+            color: #e31b23;
+            padding-left: 35px;
+            border-left: 4px solid #e31b23;
+        }
+
+        /* Page Containers */
+        .app-page {
+            display: none;
+            min-height: 100vh;
+            padding-top: 60px; /* offset for header */
+            animation: fadeIn 0.4s ease;
+        }
+        .app-page.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= PAGE 1: HOME (araba.html) ================= */
+        #page-home {
+            background-image: url('arkaplan.JPG');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+        .home-overlay {
+            background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(2px);
+            min-height: 100vh; padding: 30px 20px 60px; text-align: center;
+        }
+        .home-container { max-width: 1200px; margin: 0 auto; }
+        .home-header { padding: 30px 0 20px; border-bottom: 3px solid #e31b23; margin-bottom: 40px; display: inline-block; width: 100%; }
+        .home-header h1 { color: #e31b23; letter-spacing: 4px; font-size: 2.5rem; font-weight: 800; text-shadow: 0 0 8px rgba(227, 27, 35, 0.5); margin-bottom: 10px; }
+        .home-subhead { color: #bbbbbb; letter-spacing: 2px; font-weight: 400; font-size: 1rem; border-top: 1px solid #2a2a2a; display: inline-block; padding-top: 12px; }
+        .main-video-section { margin: 20px 0 40px; }
+        .video-label { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, #e31b23, #ff5e5e); -webkit-background-clip: text; color: transparent; display: inline-block; padding: 0 15px 8px; letter-spacing: 1px; }
+        .home-overlay video { width: 100%; max-width: 820px; border-radius: 24px; border: 1px solid #2c2c2c; box-shadow: 0 20px 30px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(227,27,35,0.2); background: #000; }
+        .features-videos { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; margin: 45px 0 30px; }
+        .v-card { background: #101010dd; backdrop-filter: blur(4px); border-radius: 24px; padding: 18px 15px; flex: 1; min-width: 260px; max-width: 480px; border: 1px solid #2a2a2a; transition: 0.2s; }
+        .v-card:hover { border-color: #e31b23; transform: translateY(-5px); }
+        .v-card p { font-weight: 700; font-size: 1.25rem; color: #ffc5c5; margin-bottom: 12px; }
+        .gallery-section { margin: 70px 0 50px; }
+        .section-title { font-size: 2rem; font-weight: 800; background: linear-gradient(120deg, #e6dada, #e31b23); -webkit-background-clip: text; color: transparent; margin-bottom: 30px; letter-spacing: 2px; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .gallery img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; border: 1px solid #2d2d2d; cursor: pointer; transition: 0.25s; }
+        .gallery img:hover { transform: scale(1.02); border-color: #e31b23; }
+        .feature-showcase { margin: 65px 0 50px; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(8px); border-radius: 56px; padding: 40px 20px; border: 1px solid rgba(227, 27, 35, 0.4); box-shadow: 0 20px 35px -10px black; }
+        .feature-title { font-size: 2rem; font-weight: 800; color: #e31b23; margin-bottom: 15px; }
+        .feature-sub { color: #aaaaaa; margin-bottom: 45px; border-bottom: 1px dashed #e31b2355; padding-bottom: 6px; display: inline-block; }
+        .feature-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; max-width: 1100px; margin: 0 auto; }
+        .feature-item { background: #0e0e0ed9; padding: 18px 20px; border-radius: 42px; min-width: 200px; display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 700; border: 1px solid #2e2e2e; transition: 0.2s; }
+        .feature-item:hover { border-color: #e31b23; background: #1c0c0cbb; transform: scale(1.02); }
+        .feature-item span:first-child { font-size: 2rem; } .feature-item span:last-child { font-size: 1.2rem; color: #f2f2f2; }
+        .spec-list { margin-top: 35px; background: #03030380; border-radius: 48px; padding: 20px 15px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .spec-badge { background: linear-gradient(145deg, #1a1a1a, #0a0a0a); padding: 12px 26px; border-radius: 60px; font-weight: 700; color: #e31b23; border-left: 3px solid #e31b23; }
+        .spec-badge strong { color: #ffffff; }
+
+        /* ================= PAGE 2: KURULUM (ARABACFG KURULUM.html) ================= */
+        #page-kurulum {
+            background-image: url('arkaplan.jpg');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+        .kurulum-overlay { background: rgba(0, 0, 0, 0.92); min-height: 100vh; padding: 30px 20px; }
+        .k-main-container { max-width: 720px; margin: 0 auto; background: #141414; border-radius: 28px; border: 1px solid rgba(206, 18, 18, 0.5); box-shadow: 0 25px 40px rgba(0, 0, 0, 0.6); overflow: hidden; backdrop-filter: blur(2px); }
+        .panel-header { background: #0f0f0f; padding: 20px 24px 16px; border-bottom: 1px solid #ce1212; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; }
+        .title-section h1 { color: #ce1212; font-size: 1.8rem; letter-spacing: 2px; font-weight: 800; text-shadow: 0 0 5px rgba(206, 18, 18, 0.5); }
+        .title-section p { font-size: 0.75rem; color: #aaa; margin-top: 4px; }
+        .login-btn-area { background: #1e1e1e; border-radius: 60px; padding: 5px; border: 1px solid #ce1212; }
+        #main-login-btn { background: #ce1212; border: none; padding: 10px 28px; border-radius: 60px; color: white; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 8px rgba(206, 18, 18, 0.3); }
+        #main-login-btn:hover { background: #a00e0e; transform: scale(0.97); }
+        .content-locked-wrapper { padding: 24px; }
+        .locked-card { position: relative; background: #0c0c0c; margin-bottom: 28px; border-radius: 20px; border: 1px solid #2a2a2a; overflow: hidden; }
+        .video-placeholder { background: #111; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; position: relative; }
+        .lock-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 5; color: #eee; text-align: center; }
+        .lock-icon { font-size: 48px; filter: drop-shadow(0 2px 6px black); }
+        .lock-message { font-weight: 600; background: #ce1212cc; padding: 6px 16px; border-radius: 60px; font-size: 0.85rem; }
+        .video-info { padding: 12px 16px; background: #0a0a0a; border-top: 1px solid #222; font-weight: 500; display: flex; justify-content: space-between; color: #bbb; }
+        .download-btns-area { display: flex; flex-direction: column; gap: 15px; margin: 20px 0 25px; }
+        .k-btn { display: block; text-align: center; padding: 14px; border-radius: 14px; font-weight: bold; text-decoration: none; transition: 0.25s; cursor: pointer; border: none; }
+        .btn-red { background: #ce1212; color: white; }
+        .btn-outline { background: transparent; border: 2px solid #ce1212; color: #ce1212; }
+        .k-btn.disabled-link { pointer-events: none; opacity: 0.5; filter: grayscale(0.2); }
+        .info-box { background: #111; padding: 18px; border-left: 5px solid #ce1212; border-radius: 16px; margin-top: 25px; font-size: 0.85rem; }
+        .info-box h4 { margin-bottom: 12px; color: #ce1212; }
+        .info-box ol { margin-left: 20px; line-height: 1.5; }
+        .warning { color: #ce1212; font-weight: bold; margin-top: 12px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.95); z-index: 11000; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .modal-card { background: #1a1a1a; max-width: 420px; width: 90%; padding: 30px 25px; border-radius: 32px; border: 1px solid #ce1212; text-align: center; }
+        .modal-card h2 { color: #ce1212; margin-bottom: 15px; }
+        .user-id-area { background: #0f0f0f; padding: 12px; border-radius: 16px; margin: 20px 0; border: 1px dashed #444; }
+        .id-number { font-size: 1.9rem; font-weight: bold; color: #ce1212; letter-spacing: 3px; }
+        .modal-input { width: 100%; padding: 14px; background: black; border: 1px solid #ce1212; color: white; text-align: center; font-size: 1rem; border-radius: 50px; margin: 20px 0; }
+        .modal-buttons { display: flex; gap: 12px; flex-direction: column; }
+        .close-modal { background: #333; color: white; margin-top: 8px; }
+        
+        /* ================= PAGE 3: INFO (Araba iformation.html) ================= */
+        #page-info {
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+            padding: 30px 20px;
+        }
+        .i-container { max-width: 1300px; margin: 0 auto; }
+        .i-card { background: rgba(12, 20, 30, 0.75); backdrop-filter: blur(10px); border-radius: 2.5rem; border: 1px solid rgba(0, 255, 255, 0.25); box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.6); overflow: hidden; }
+        .hero { background: linear-gradient(135deg, #0b1825, #07111c); padding: 2rem; border-bottom: 2px solid #00ccff40; }
+        .hero-badge { display: inline-block; background: #00ccff20; padding: 0.3rem 1rem; border-radius: 40px; font-size: 0.75rem; font-weight: 600; color: #7df9ff; border: 1px solid #00ffff60; margin-bottom: 1rem; }
+        .hero h1 { font-size: 2.8rem; font-weight: 800; background: linear-gradient(120deg, #ffffff, #7df0ff, #3bc0fc); -webkit-background-clip: text; color: transparent; }
+        .hero .sub { color: #b0d4ff; border-left: 3px solid #0cf; padding-left: 1rem; margin-top: 10px; }
+        .i-content { padding: 2rem; }
+        .i-section-title { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 700; margin-bottom: 1.2rem; border-left: 5px solid #0cf; padding-left: 1rem; }
+        .warning-box { background: rgba(255, 80, 40, 0.12); border-left: 5px solid #ff5e3a; padding: 1.2rem 1.5rem; border-radius: 1.2rem; margin: 1.5rem 0; }
+        .success-box { background: rgba(0, 255, 200, 0.08); border-left: 5px solid #0cf; padding: 1rem 1.5rem; border-radius: 1.2rem; }
+        .rules-table { width: 100%; border-collapse: collapse; background: rgba(0, 0, 0, 0.4); border-radius: 1.5rem; overflow: hidden; margin: 1rem 0; }
+        .rules-table th { background: #0cf20c20; text-align: left; padding: 1rem 1.2rem; color: #bbf0ff; border-bottom: 1px solid #2c4c6e; }
+        .rules-table td { padding: 1rem 1.2rem; border-bottom: 1px solid #1e3a4d; background: #05161e40; }
+        .badge-safe { background: #00cc8840; color: #b3ffec; padding: 0.2rem 0.8rem; border-radius: 30px; font-size: 0.8rem; }
+        .badge-warn { background: #ff884d30; color: #ffc89c; padding: 0.2rem 0.8rem; border-radius: 30px; font-size: 0.8rem; }
+        .grid-benefits { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1rem; }
+        .benefit-item { flex: 1; min-width: 180px; background: rgba(0, 30, 40, 0.6); border-radius: 1.2rem; padding: 1rem; text-align: center; border: 1px solid #1e90ff30; }
+        .footer-note { background: #07131e; border-radius: 1.5rem; padding: 1.2rem 1.8rem; text-align: center; margin-top: 2rem; font-size: 0.85rem; }
+        .glow-text { color: #7df9ff; font-weight: 600; }
+    </style>
+</head>
+<body class="lang-tr">
+
+    <div class="global-header">
+        <div class="menu-btn" onclick="toggleSidebar()">☰</div>
+        <div class="lang-switch">
+            <button id="btn-tr" class="active" onclick="setLang('tr')">🇹🇷 TR</button>
+            <button id="btn-en" onclick="setLang('en')">🇬🇧 EN</button>
+        </div>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="close-sidebar" onclick="toggleSidebar()">×</div>
+        <div class="menu-items">
+            <a href="#" onclick="showPage('page-home', this)" class="active">
+                <span class="tr">🏠 Özellikler & Vitrin</span>
+                <span class="en">🏠 Features & Showcase</span>
+            </a>
+            <a href="#" onclick="showPage('page-kurulum', this)">
+                <span class="tr">🔐 Kurulum Paneli (Giriş)</span>
+                <span class="en">🔐 Installation Panel (Login)</span>
+            </a>
+            <a href="#" onclick="showPage('page-info', this)">
+                <span class="tr">🛡️ Bilgi & Güvenlik</span>
+                <span class="en">🛡️ Info & Security</span>
+            </a>
+        </div>
+    </nav>
+
+    <section id="page-home" class="app-page active">
+        <div class="home-overlay">
+            <div class="home-container">
+                <div class="home-header">
+                    <h1>⚡ HORSETHIEF PREMIUM ⚡</h1>
+                    <div class="home-subhead">
+                        <span class="tr">iOS • EN GÜÇLÜ CONFIG & PERFORMANS</span>
+                        <span class="en">iOS • THE MOST POWERFUL CONFIG & PERFORMANCE</span>
+                    </div>
+                </div>
+
+                <div class="main-video-section">
+                    <div class="video-label">
+                        <span class="tr">🔥 EŞSİZ • GÜÇLÜ • PREMIUM CONFIG 🔥</span>
+                        <span class="en">🔥 UNIQUE • POWERFUL • PREMIUM CONFIG 🔥</span>
+                    </div>
+                    <video controls playsinline>
+                        <source src="video3.mp4" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="features-videos">
+                    <div class="v-card">
+                        <p>
+                            <span class="tr">🎯 Aimbot Kademeleri (Ultra Hassas)</span>
+                            <span class="en">🎯 Aimbot Levels (Ultra Sensitive)</span>
+                        </p>
+                        <video controls playsinline><source src="video1.MP4" type="video/mp4"></video>
+                    </div>
+                    <div class="v-card">
+                        <p>
+                            <span class="tr">🌈 Renkli Adamlar</span>
+                            <span class="en">🌈 Colored Bodies (Chams)</span>
+                        </p>
+                        <video controls playsinline><source src="video2.MP4" type="video/mp4"></video>
+                    </div>
+                </div>
+
+                <div class="gallery-section">
+                    <div class="section-title">
+                        <span class="tr">✨ RENKLİ ADAMLAR & GÖRSELLER ✨</span>
+                        <span class="en">✨ COLORED BODIES & VISUALS ✨</span>
+                    </div>
+                    <div class="gallery">
+                        <img src="resim1.JPG" alt="Chams"><img src="resim2.JPG" alt="Chams">
+                        <img src="resim3.JPG" alt="Chams"><img src="resim4.JPG" alt="Chams">
+                        <img src="resim5.JPG" alt="Chams"><img src="resim6.JPG" alt="Chams">
+                        <img src="resim7.JPG" alt="Chams"><img src="resim8.JPG" alt="Chams">
+                        <img src="resim9.JPG" alt="Chams"><img src="resim10.JPG" alt="Chams">
+                        <img src="resim11.JPG" alt="Chams">
+                    </div>
+                </div>
+
+                <div class="feature-showcase">
+                    <div class="feature-title">
+                        <span class="tr">⚙️ PREMIUM CONFIG ÖZELLİK PAKETİ ⚙️</span>
+                        <span class="en">⚙️ PREMIUM CONFIG FEATURE PACKAGE ⚙️</span>
+                    </div>
+                    <div class="feature-sub">
+                        <span class="tr">tam performans • benzersiz deneyim • iOS için özel geliştirilmiş</span>
+                        <span class="en">full performance • unique experience • specially developed for iOS</span>
+                    </div>
+
+                    <div class="feature-grid">
+                        <div class="feature-item"><span>🎯</span><span>AİMBOT</span></div>
+                        <div class="feature-item">
+                            <span>🌈</span>
+                            <span class="tr">Renkli Adamlar</span>
+                            <span class="en">Colored Bodies</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>🔫</span>
+                            <span class="tr">Silah Sekmesi Kaldırma</span>
+                            <span class="en">No Recoil</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>🔭</span>
+                            <span class="tr">Scope Sekmesi Kaldırma</span>
+                            <span class="en">No Scope Shake</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>🌫️</span>
+                            <span class="tr">Sis Kaldırma</span>
+                            <span class="en">No Fog</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>🌿</span>
+                            <span class="tr">Çim Yok Etme</span>
+                            <span class="en">No Grass</span>
+                        </div>
+                    </div>
+
+                    <div class="spec-list">
+                        <div class="spec-badge"><strong>✅ Aimbot</strong> <span class="tr">(Legit + V.I.P seviye)</span><span class="en">(Legit + V.I.P tier)</span></div>
+                        <div class="spec-badge"><strong>🎨 <span class="tr">Renkli adamlar</span><span class="en">Colored bodies</span></strong> (Chams / Highlight)</div>
+                        <div class="spec-badge"><strong>🔫 <span class="tr">Silah sekmesi kaldırma</span><span class="en">No recoil</span></strong> (%70)</div>
+                        <div class="spec-badge"><strong>🎯 <span class="tr">Scope sekmesi kaldırma</span><span class="en">No scope shake</span></strong> <span class="tr">(Nişangah yok)</span><span class="en">(No crosshair jump)</span></div>
+                        <div class="spec-badge"><strong>🌫️ <span class="tr">Sis kaldırma</span><span class="en">No fog</span></strong> <span class="tr">(Net görüş)</span><span class="en">(Clear vision)</span></div>
+                        <div class="spec-badge"><strong>🍃 <span class="tr">Çim yok etme</span><span class="en">No grass</span></strong> <span class="tr">(Rakip avantajı)</span><span class="en">(Enemy advantage)</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-kurulum" class="app-page">
+        <div class="kurulum-overlay">
+            <div class="k-main-container" id="kurulumAppContainer">
+                <div class="panel-header">
+                    <div class="title-section">
+                        <h1>HORSETHIEF IOS</h1>
+                        <p>
+                            <span class="tr">🔐 müşteri paneli</span>
+                            <span class="en">🔐 customer panel</span>
+                        </p>
+                    </div>
+                    <div class="login-btn-area">
+                        <button id="main-login-btn">
+                            <span class="tr">🔑 GİRİŞ YAP</span>
+                            <span class="en">🔑 LOGIN</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="lockedContentWrapper" class="content-locked-wrapper">
+                    <div class="locked-card" data-video="video1">
+                        <div class="video-placeholder">
+                            <div class="lock-overlay">
+                                <div class="lock-icon">🔒</div>
+                                <div class="lock-message">
+                                    <span class="tr">Lütfen giriş yapınız</span>
+                                    <span class="en">Please login to view</span>
+                                </div>
+                                <div style="font-size:12px; background:#000000aa; padding:4px 10px; border-radius:20px;">
+                                    <span class="tr">🔐 Oturum açın</span>
+                                    <span class="en">🔐 Sign in</span>
+                                </div>
+                            </div>
+                            <video style="width:100%; pointer-events: none;" controlsList="nodownload" preload="metadata">
+                                <source src="kurulumvideo1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="video-info">
+                            <span>
+                                <span class="tr">🎬 Video 1 • Kurulum Rehberi</span>
+                                <span class="en">🎬 Video 1 • Installation Guide</span>
+                            </span>
+                            <span class="kilit-durum">
+                                <span class="tr">🔒 kilitli</span>
+                                <span class="en">🔒 locked</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="locked-card" data-video="video2">
+                        <div class="video-placeholder">
+                            <div class="lock-overlay">
+                                <div class="lock-icon">🔒</div>
+                                <div class="lock-message">
+                                    <span class="tr">Lütfen giriş yapınız</span>
+                                    <span class="en">Please login to view</span>
+                                </div>
+                            </div>
+                            <video style="width:100%; pointer-events: none;" controlsList="nodownload" preload="metadata">
+                                <source src="kurulumvideo2.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="video-info">
+                            <span>
+                                <span class="tr">🎬 Video 2 • Detaylı Ayarlar</span>
+                                <span class="en">🎬 Video 2 • Detailed Settings</span>
+                            </span>
+                            <span class="kilit-durum">
+                                <span class="tr">🔒 kilitli</span>
+                                <span class="en">🔒 locked</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="locked-card" data-video="video3">
+                        <div class="video-placeholder">
+                            <div class="lock-overlay">
+                                <div class="lock-icon">🔒</div>
+                                <div class="lock-message">
+                                    <span class="tr">Lütfen giriş yapınız</span>
+                                    <span class="en">Please login to view</span>
+                                </div>
+                            </div>
+                            <video style="width:100%; pointer-events: none;" controlsList="nodownload" preload="metadata">
+                                <source src="kurulumvideo3.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="video-info">
+                            <span>
+                                <span class="tr">🎬 Video 3 • Son Kontroller</span>
+                                <span class="en">🎬 Video 3 • Final Checks</span>
+                            </span>
+                            <span class="kilit-durum">
+                                <span class="tr">🔒 kilitli</span>
+                                <span class="en">🔒 locked</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="download-btns-area" id="actionButtonsArea">
+                        <a href="https://armconverter.com" target="_blank" id="armBtn" class="k-btn btn-red disabled-link">
+                            <span class="tr">🔗 ArmConverter Sitesine Gir</span>
+                            <span class="en">🔗 Go to ArmConverter Site</span>
+                        </a>
+                        <a href="deb1.deb" download id="debBtn" class="k-btn btn-outline disabled-link">
+                            <span class="tr">📦 DEB Dosyası İndir</span>
+                            <span class="en">📦 Download DEB File</span>
+                        </a>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>
+                            <span class="tr">📘 ADIMLAR (Giriş yaptıktan sonra videolar aktif)</span>
+                            <span class="en">📘 STEPS (Videos activate after login)</span>
+                        </h4>
+                        <ol class="tr">
+                            <li>Armconverter'a iOSGods ile giriş yapın.</li>
+                            <li>Direct IPA'dan PUBG indirin.</li>
+                            <li>E-Sign -> More Settings -> Ekle yolunu izleyerek DEB dosyasını kurun.</li>
+                            <li>Dosyaları imzalayıp kurulumu bitirin.</li>
+                        </ol>
+                        <ol class="en">
+                            <li>Login to Armconverter with iOSGods.</li>
+                            <li>Download PUBG from Direct IPA.</li>
+                            <li>Install DEB file via E-Sign -> More Settings -> Add.</li>
+                            <li>Sign files and finish installation.</li>
+                        </ol>
+                        <p class="warning">
+                            <span class="tr">⚠️ Videoları dikkatle izleyin — giriş yapmadan erişim engellidir.</span>
+                            <span class="en">⚠️ Watch videos carefully — access is blocked without login.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="loginModal" class="modal">
+            <div class="modal-card">
+                <h2>
+                    <span class="tr">🔐 OTURUM AÇ</span>
+                    <span class="en">🔐 SIGN IN</span>
+                </h2>
+                <p>
+                    <span class="tr">Anahtarınızı girerek tüm içeriğe erişin</span>
+                    <span class="en">Enter your key to access all content</span>
+                </p>
+                <div class="user-id-area">
+                    <div style="font-size: 0.8rem; margin-bottom: 5px;">
+                        <span class="tr">SİZİN ID KODUNUZ</span>
+                        <span class="en">YOUR ID CODE</span>
+                    </div>
+                    <div id="modalUserId" class="id-number">----</div>
+                </div>
+                <input type="text" id="modalKeyInput" class="modal-input" placeholder="..." autocomplete="off">
+                <div class="modal-buttons">
+                    <button id="modalConfirmBtn" class="k-btn btn-red" style="width:100%;">
+                        <span class="tr">✅ DOĞRULA & AÇ</span>
+                        <span class="en">✅ VERIFY & UNLOCK</span>
+                    </button>
+                    <button id="modalCloseBtn" class="k-btn close-modal">
+                        <span class="tr">Kapat</span>
+                        <span class="en">Close</span>
+                    </button>
+                </div>
+                <div style="margin-top: 18px;">
+                    <a href="https://t.me/HORSETHIEF0" target="_blank" style="color:#ce1212; text-decoration:none; font-weight:bold;">
+                        <span class="tr">⚡ Anahtar almak için tıkla (Telegram)</span>
+                        <span class="en">⚡ Click to get key (Telegram)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-info" class="app-page">
+        <div class="i-container">
+            <div class="i-card">
+                
+                <div data-lang="tr">
+                    <div class="hero">
+                        <div class="hero-badge">🐎 HORSEVİP · GÜVENLİK PROTOKOLÜ</div>
+                        <h1>HORSEVİP CONFiG BiLGi</h1>
+                        <div class="sub">🛡️ Anti-Cheat Tespiti YOK · Sadece İnsan Faktörüne Karşı Korunma Kılavuzu</div>
+                    </div>
+                    <div class="i-content">
+                        <div style="margin-bottom: 2.5rem;"><div class="i-section-title">⚡ SİSTEM GARANTİSİ & TEKNİK GERÇEKLER</div>
+                        <div class="success-box"><p>✅ <strong class="glow-text">Anti-Cheat (Aticheat) tarafından otomatik tespit → YOK</strong><br>✅ <strong class="glow-text">Donanım banı (HWID) riski → YOK</strong><br>✅ <strong class="glow-text">Anlık sistem banı → YOK</strong><br>🧠 Kullandığımız konfigürasyon, PUBG Mobile anti-hile motoru tarafından <strong>şu an için algılanmıyor</strong>. <strong>Tek risk kaynağı:</strong> Oyuncu raporları + dedektif/gözlemci incelemesi.</p></div>
+                        <div class="warning-box"><p>⚠️ <strong>Peki Ban Nereden Gelebilir?</strong><br>Ban riski <strong>yalnızca 2 şekilde</strong> oluşur:<br>1️⃣ <strong>Oyuncu Raporları (Manual Report)</strong> – Çok fazla rapor edilirsen, sistem seni ön incelemeye alır.<br>2️⃣ <strong>Dedektif / Gözlemci Sistemi (Spectate Ban)</strong> – Maç içinde bir gözlemci seni izleyip şüpheli hareketlerini tespit ederse ban raporu oluşturabilir.</p></div></div>
+                        
+                        <div style="margin-bottom: 2.5rem;"><div class="i-section-title">🛠️ BAN YEMEMEK İÇİN YAPMAN GEREKENLER</div>
+                        <table class="rules-table"><thead><tr><th>Kural</th><th>Açıklama</th></tr></thead>
+                        <tbody>
+                            <tr><td>🚫 Aşırıya kaçma</td><td>Her maçta 6-12 kill idealdir. Fazla dikkat çekme.</td></tr>
+                            <tr><td>👁️ Wallhack'i gizli kullan</td><td>Yerde yatanları doğal reaksiyonla vur, duvarlara odaklanma.</td></tr>
+                            <tr><td>🎯 Aimbot optimizasyonu</td><td>Aimbot’u %100 değil, düşük hassasiyet (4. kademe) kullan.</td></tr>
+                            <tr><td>📢 Rapor yedirme</td><td>Maç sonu tebrik mesajı at, toxic olma.</td></tr>
+                            <tr><td>🕵️ Dedektif şüphesi</td><td>İzleniyorsan anlık kapat-aç yap veya ayarları gizle.</td></tr>
+                            <tr><td>👑 Hesap kalitesi</td><td>Eski, levelı yüksek, skinli hesaplar kullan.</td></tr>
+                            <tr><td>🔄 Güncelleme takibi</td><td>Büyük güncellemelerden sonra 2-3 gün hile kullanma.</td></tr>
+                        </tbody></table>
+                        <div class="success-box">💡 Kurallara uyduğun sürece hesapların aylarca sorunsuz kalır.</div></div>
+                        
+                        <div style="margin-bottom: 2.5rem;"><div class="i-section-title">🔒 TEKNİK GARANTİ & RİSK YÖNETİMİ</div>
+                        <div class="grid-benefits"><div class="benefit-item">🧬 Anti-Cheat Tespiti<br><span class="badge-safe">Yok / Pasif</span></div><div class="benefit-item">💻 HWID Ban Riski<br><span class="badge-safe">Bulunmuyor</span></div><div class="benefit-item">⚡ Anlık Sistem Banı<br><span class="badge-safe">Yok</span></div><div class="benefit-item">👥 Rapor / Dedektif<br><span class="badge-warn">Tek Risk</span></div></div>
+                        <p style="margin-top:15px;">🚨 HORSEVİP CONFiG, PUBG Mobile ile uyumludur. Anti-cheat motoru bu yapılandırmayı algılamıyor. Dedektif izlemesi ve raporlar dışında ban riski yoktur.</p></div>
+                        
+                        <div style="margin-bottom: 2.5rem;"><div class="i-section-title">⚠️ BAN YERSEM NE OLUR?</div>
+                        <div class="warning-box"><p>Rapor / dedektif kaynaklı ban yersen sadece <strong>hesap gider</strong>. Donanım veya IP banı yoktur. Yeni hesapla devam edebilirsin. Kurallara uyanların %95'i aylarca sorunsuz oynar.</p></div></div>
+                        
+                        <div class="footer-note"><p>🛡️ Bilinçli kullanım = uzun ömürlü hesaplar. HORSEVİP config ile birlikte gönderilir.</p><p>📌 PUBG Mobile Güncel | HWID Koruma Mevcut</p></div>
+                    </div>
+                </div>
+
+                <div data-lang="en">
+                    <div class="hero"><div class="hero-badge">🐎 HORSEVİP · SECURITY PROTOCOL</div><h1>HORSEVİP CONFiG INFO</h1><div class="sub">🛡️ NO Anti-Cheat Detection · Human Factor Only Guide</div></div>
+                    <div class="i-content">
+                        <div style="margin-bottom: 2.5rem;"><div class="i-section-title">⚡ SYSTEM GUARANTEE & TECHNICAL FACTS</div><div class="success-box"><p>✅ <strong class="glow-text">Anti-Cheat (Aticheat) automatic detection → NO</strong><br>✅ <strong class="glow-text">Hardware ban (HWID) risk → NO</strong><br>✅ <strong class="glow-text">Instant system ban → NO</strong><br>🧠 Our config is <strong>not detected</strong> by PUBG Mobile anti-cheat. <strong>Only risk:</strong> Player reports + spectator review.</p></div>
+                        <div class="warning-box"><p>⚠️ <strong>Where Can Bans Come From?</strong><br>Only 2 ways:<br>1️⃣ <strong>Manual Reports</strong> – Too many reports trigger review.<br>2️⃣ <strong>Spectator System (Spectate Ban)</strong> – A detective watches you and reports suspicious behavior.</p></div></div>
+                        <div style="margin-bottom: 2.5rem;"><div class="i-section-title">🛠️ HOW TO AVOID BANS</div>
+                        <table class="rules-table"><thead><tr><th>Rule</th><th>Description</th></tr></thead>
+                        <tbody><tr><td>🚫 Don't overdo</td><td>6-12 kills per match ideal. Don't attract attention.</td></tr><tr><td>👁️ Use Wallhack discreetly</td><td>Act naturally, don't focus on enemies through walls.</td></tr><tr><td>🎯 Aimbot optimization</td><td>Use low sensitivity (level 4), no instant snap to head.</td></tr><tr><td>📢 Avoid reports</td><td>Send congratulations after matches, don't be toxic.</td></tr><tr><td>🕵️ Spectator suspicion</td><td>If being watched, toggle off/on or hide settings.</td></tr><tr><td>👑 Account quality</td><td>Use old, high-level accounts with skins.</td></tr><tr><td>🔄 Update tracking</td><td>After major updates, wait 2-3 days before using.</td></tr></tbody></table>
+                        <div class="success-box">💡 Follow these rules and your accounts will stay safe for months.</div></div>
+                        <div style="margin-bottom: 2.5rem;"><div class="i-section-title">🔒 TECHNICAL GUARANTEE</div><div class="grid-benefits"><div class="benefit-item">🧬 Anti-Cheat Detection<br><span class="badge-safe">No / Passive</span></div><div class="benefit-item">💻 HWID Ban Risk<br><span class="badge-safe">None</span></div><div class="benefit-item">⚡ Instant System Ban<br><span class="badge-safe">No</span></div><div class="benefit-item">👥 Reports/Spectator<br><span class="badge-warn">Only Risk</span></div></div>
+                        <p style="margin-top:15px;">🚨 HORSEVİP CONFiG is optimized for PUBG Mobile. Anti-cheat does not detect this configuration. No ban risk except spectator and reports.</p></div>
+                        <div class="footer-note"><p>🛡️ Smart usage = long-lasting accounts. Delivered with HORSEVİP config.</p><p>📌 PUBG Mobile Updated | HWID Protection Active</p></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- Navigation Logic ---
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function showPage(pageId, element) {
+            // Hide all pages
+            document.querySelectorAll('.app-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update active state in menu
+            if(element) {
+                document.querySelectorAll('.sidebar a').forEach(el => el.classList.remove('active'));
+                element.classList.add('active');
+            }
+            
+            // Close sidebar
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        // --- Language Logic ---
+        function setLang(langCode) {
+            document.body.className = 'lang-' + langCode;
+            document.getElementById('btn-tr').classList.remove('active');
+            document.getElementById('btn-en').classList.remove('active');
+            document.getElementById('btn-' + langCode).classList.add('active');
+        }
+
+        // --- Kurulum Panel Logic (Preserved entirely) ---
+        (function(){
+            const A = 19; const B = 43106; const C = 54; const D = 9865410;
+            
+            let userId = localStorage.getItem('horsethief_user_id');
+            if (!userId) {
+                userId = Math.floor(Math.random() * 9000) + 1000;
+                localStorage.setItem('horsethief_user_id', userId);
+            }
+            const userIdNum = parseInt(userId, 10);
+            
+            function computeExpectedKey() { return (userIdNum * A) + (B * C) + D; }
+            
+            let isUnlocked = false;
+            
+            const armBtn = document.getElementById('armBtn');
+            const debBtn = document.getElementById('debBtn');
+            const modal = document.getElementById('loginModal');
+            const modalUserIdSpan = document.getElementById('modalUserId');
+            const modalKeyInput = document.getElementById('modalKeyInput');
+            const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+            const mainLoginBtn = document.getElementById('main-login-btn');
+            const allVideos = document.querySelectorAll('.locked-card video');
+            
+            function getLangText(tr, en) {
+                return document.body.classList.contains('lang-tr') ? tr : en;
+            }
+
+            function setLockState(locked) {
+                if (!locked) {
+                    document.querySelectorAll('.locked-card').forEach(card => {
+                        const overlay = card.querySelector('.lock-overlay');
+                        if (overlay) overlay.style.display = 'none';
+                        const videoElem = card.querySelector('video');
+                        if (videoElem) {
+                            videoElem.style.pointerEvents = 'auto';
+                            videoElem.setAttribute('controls', 'controls');
+                        }
+                        const infoSpan = card.querySelector('.kilit-durum');
+                        if (infoSpan) infoSpan.innerHTML = getLangText('✅ erişim açık', '✅ unlocked');
+                    });
+                    armBtn.classList.remove('disabled-link');
+                    debBtn.classList.remove('disabled-link');
+                    armBtn.removeAttribute('disabled');
+                    debBtn.removeAttribute('disabled');
+                    isUnlocked = true;
+                    localStorage.setItem('horsethief_unlocked', 'true');
+                } else {
+                    document.querySelectorAll('.locked-card').forEach(card => {
+                        const overlay = card.querySelector('.lock-overlay');
+                        if (overlay) overlay.style.display = 'flex';
+                        const videoElem = card.querySelector('video');
+                        if (videoElem) {
+                            videoElem.style.pointerEvents = 'none';
+                            videoElem.removeAttribute('controls');
+                            videoElem.pause();
+                        }
+                        const infoSpan = card.querySelector('.kilit-durum');
+                        if (infoSpan) infoSpan.innerHTML = getLangText('🔒 kilitli', '🔒 locked');
+                    });
+                    armBtn.classList.add('disabled-link');
+                    debBtn.classList.add('disabled-link');
+                    isUnlocked = false;
+                    localStorage.removeItem('horsethief_unlocked');
+                }
+            }
+            
+            function showModal() {
+                if (modal) {
+                    modalUserIdSpan.innerText = userId;
+                    modalKeyInput.value = '';
+                    modal.style.display = 'flex';
+                }
+            }
+            function closeModal() { if (modal) modal.style.display = 'none'; }
+            
+            function attemptUnlock(keyValue) {
+                const expected = computeExpectedKey();
+                if (String(keyValue).trim() === String(expected)) {
+                    setLockState(false);
+                    closeModal();
+                    setTimeout(() => {
+                        alert(getLangText('✅ Giriş başarılı! Tüm içerikler aktif edildi.', '✅ Login successful! All content activated.'));
+                    }, 50);
+                    return true;
+                } else {
+                    alert(getLangText('❌ Hatalı Anahtar! Doğru anahtarı Telegram üzerinden alın.', '❌ Invalid Key! Get the correct key via Telegram.'));
+                    return false;
+                }
+            }
+            
+            function checkPreviousSession() {
+                const wasUnlocked = localStorage.getItem('horsethief_unlocked');
+                if (wasUnlocked === 'true') { setLockState(false); } 
+                else { setLockState(true); }
+            }
+            
+            function bindVideoClickWarnings() {
+                document.querySelectorAll('.locked-card .video-placeholder').forEach(placeholder => {
+                    placeholder.addEventListener('click', (e) => {
+                        if (!isUnlocked) { e.preventDefault(); e.stopPropagation(); showModal(); }
+                    });
+                });
+            }
+            
+            function bindLockedButtons() {
+                [armBtn, debBtn].forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        if (!isUnlocked) { e.preventDefault(); e.stopPropagation(); showModal(); return false; }
+                        return true;
+                    });
+                });
+            }
+            
+            modalConfirmBtn.addEventListener('click', () => { attemptUnlock(modalKeyInput.value); });
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalKeyInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); modalConfirmBtn.click(); }});
+            
+            if(mainLoginBtn) {
+                mainLoginBtn.addEventListener('click', () => {
+                    if(isUnlocked) alert(getLangText('Zaten oturum açtınız. İçeriğin keyfini çıkarın!', 'You are already logged in!'));
+                    else showModal();
+                });
+            }
+            
+            document.querySelectorAll('.lock-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => { e.stopPropagation(); if(!isUnlocked) showModal(); });
+            });
+            
+            function initialSetup() {
+                checkPreviousSession();
+                bindVideoClickWarnings();
+                bindLockedButtons();
+                window.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            }
+            
+            initialSetup();
+        })();
+    </script>
+</body>
+</html>
+
+:)
